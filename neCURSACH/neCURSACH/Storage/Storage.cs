@@ -27,20 +27,34 @@ public class Storage
             return movies;
         }
     }
-    public async Task Save(string movie) 
+    public async Task<string> Save(string movie) 
     {
         var details = await service.GetDetails(movie);
         result.title = details.title;
         result.overview = details.overview;
         result.release_date = details.release_date;
         result.vote_average = details.vote_average;
-        await dataBase.AddtoDB(result);
+        var success = await dataBase.AddtoDB(result);
+        if(success)
+        {
+            return "Movie added to favorites successfully.";
+        }
+        else
+        {
+            return "Failed to add movie to favorites.";
+        }
     }
-    public async Task Delete(string name) 
+    public async Task<string> Delete(string name) 
     {    
-        await dataBase.DeletefromDB(name);
-        
-        
+        var success = await dataBase.DeletefromDB(name);
+        if(success)
+        {
+            return "Movie deleted from favorites successfully.";
+        }
+        else
+        {
+            return "Failed to delete movie from favorites.";
+        }
     }
     public async Task Update(string name, Details updatedMovie)
     { 

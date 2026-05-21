@@ -10,7 +10,7 @@ using PRTelegramBot.Services.Messages;
 using PRTelegramBot.Utils;
 using Telegram.Bot.Types.ReplyMarkups;
 
-//using Telegram.Bot.Types;
+
 
 namespace neCURSACH
 {
@@ -74,7 +74,7 @@ namespace neCURSACH
             var menulist = new List<KeyboardButton>();
 
             menulist.Add(new KeyboardButton("Popular movies"));
-            menulist.Add(new KeyboardButton("Random recent movie"));
+            menulist.Add(new KeyboardButton("Random movie"));
             menulist.Add(new KeyboardButton("Top rated movies"));
             menulist.Add(new KeyboardButton("Search by genre"));
             menulist.Add(new KeyboardButton("Search by name"));
@@ -137,13 +137,13 @@ namespace neCURSACH
 
 
 
-        [ReplyMenuHandler("Random recent movie")]
+        [ReplyMenuHandler("Random movie")]
         public static async Task Random(IBotContext botContext)
         {
             botContext.Update.ClearStepUserHandler();
             try
             {
-                var result = await service.NewRandomMovie();
+                var result = await service.RandomMovie();
                 var message = $"{result.title} ({result.release_date})";
                 await MessageSender.Send(botContext, message);
             }
@@ -280,8 +280,9 @@ namespace neCURSACH
         public static async Task AddToFavorite(IBotContext botContext)
         {
             botContext.Update.ClearStepUserHandler();
-            var query = botContext.Update.Message.Text;
-            await storage.Save(query);
+            var query = botContext.Update.Message.Text;            
+            var result = await storage.Save(query);
+            await MessageSender.Send(botContext, result);
             botContext.Update.RegisterStepHandler(new StepTelegram(SearchByNameStep));
 
         }
@@ -291,6 +292,9 @@ namespace neCURSACH
         {
             botContext.Update.ClearStepUserHandler();
             await MessageSender.Send(botContext, "Enter the movie name to delete from favorites");
+            var query = botContext.Update.Message.Text;
+            var result = await storage.Delete(query);
+            await MessageSender.Send(botContext, result);
             botContext.Update.RegisterStepHandler(new StepTelegram(DeleteStep));
 
         } 

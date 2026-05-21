@@ -82,16 +82,18 @@ namespace neCURSACH.Services
         }
 
 
-        public async Task<Result> NewRandomMovie()
+        public async Task<Result> RandomMovie()
         {
             try
             {
-                var randomPage = new Random().Next(1, 25);
-            var response = await client.GetAsync($"https://api.themoviedb.org/3/movie/now_playing?api_key={apiKey}&page={randomPage}");
+                var randomPage = new Random().Next(1, 500); 
+                var response = await client.GetAsync($"https://api.themoviedb.org/3/discover/movie?api_key={apiKey}&page={randomPage}");
                 response.EnsureSuccessStatusCode();
                 var content = await response.Content.ReadAsStringAsync();
                 var movies = JsonConvert.DeserializeObject<MainOne>(content);
-                return movies.results[0];
+
+                var randomIndex = new Random().Next(0, movies.results.Length);
+                return movies.results[randomIndex]; ;
             }
             catch (Exception ex)
             {
